@@ -5,10 +5,15 @@ cd "$(dirname "$0")"
 
 echo "=== Reflex + Cortex v2 (Real AI: gemini_helium) ==="
 
-# Install Python deps only if missing
+# Install Python deps only if missing (no -q so progress is always visible)
 if ! python3 -c "import fastapi, uvicorn, websockets, httpx, pydantic, google.genai" >/dev/null 2>&1; then
-  echo "Installing Python dependencies..."
-  pip install -q fastapi uvicorn websockets httpx pydantic google-genai
+  # On Termux, prebuilt native packages avoid slow Rust/C source builds
+  if command -v pkg >/dev/null 2>&1; then
+    echo "Installing Termux prebuilt Python native packages..."
+    pkg install -y python-pydantic python-cryptography python-pillow 2>/dev/null || true
+  fi
+  echo "Installing remaining Python dependencies..."
+  pip install --prefer-binary fastapi uvicorn websockets httpx pydantic google-genai
 fi
 
 # Prompt securely for API key if not already exported (never stored in git/repo)
