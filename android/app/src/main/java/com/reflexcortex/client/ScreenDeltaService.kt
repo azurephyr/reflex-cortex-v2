@@ -237,7 +237,7 @@ class ScreenDeltaService : Service() {
 
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
                 if (bytes.size <= 8) return
-                val echoedTsMs = ByteBuffer.wrap(bytes.toByteArray(0, 8))
+                val echoedTsMs = bytes.asByteBuffer()
                     .order(ByteOrder.BIG_ENDIAN)
                     .long
                 val token = bytes.substring(8).utf8()
