@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Reflex + Cortex v2</string>
+    <string name="accessibility_service_description">Executes compact RIL tap, swipe, back, and home gestures for Reflex + Cortex v2 and displays the emergency STOP overlay.</string>
+    <string name="notification_channel_name">Reflex Screen Delta</string>
+    <string name="stop_label">STOP</string>
+</resources>

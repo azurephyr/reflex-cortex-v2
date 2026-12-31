@@ -1,0 +1,4 @@
+-keepattributes *Annotation*,InnerClasses
+-keep class ai.onnxruntime.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**

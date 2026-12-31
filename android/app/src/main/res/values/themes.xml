@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ReflexCortex" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#4F8EF7</item>
+        <item name="colorSecondary">#2ECC71</item>
+        <item name="colorError">#E74C3C</item>
+        <item name="android:windowBackground">#0E1117</item>
+        <item name="android:statusBarColor">#0E1117</item>
+        <item name="android:navigationBarColor">#0E1117</item>
+    </style>
+</resources>
