@@ -226,10 +226,17 @@ async def _predict_reflex_rest(
             json=payload,
             timeout=5.0,
         )
+        if resp.status_code == 429:
+            retry_hdr = resp.headers.get("retry-after", "")
+            logger.warning("gemini_helium rate-limited (HTTP 429); backing off (Retry-After=%r)", retry_hdr)
+            return WAIT_TOKEN
         resp.raise_for_status()
         return sanitize_ril_token(_extract_gemini_text(resp.json()))
-    except Exception:
-        logger.exception("gemini_helium REST call failed; returning «wait»")
+    except httpx.HTTPStatusError as exc:
+        logger.warning("gemini_helium HTTP %d: %s", exc.response.status_code, exc.response.text[:160])
+        return WAIT_TOKEN
+    except Exception as exc:
+        logger.warning("gemini_helium REST call failed (%s); returning «wait»", exc)
         return WAIT_TOKEN
 
 
@@ -387,12 +394,25 @@ def create_termux_app(cfg: ServerConfig) -> Starlette:
         slot = _LatestFrameSlot()
         stop_worker = asyncio.Event()
 
+        min_interval = float(
+            os.getenv(
+                "REFLEX_MIN_INTERVAL_SECONDS",
+                "1.5" if cfg.reflex_backend == "gemini_helium" else "0.0",
+            )
+        )
+
         async def _eval_loop() -> None:
+            last_call_mono = 0.0
             while not stop_worker.is_set():
                 try:
                     ts_ms, webp_bytes = await slot.take()
                 except asyncio.CancelledError:
                     break
+                if min_interval > 0.0:
+                    wait_s = min_interval - (time.monotonic() - last_call_mono)
+                    if wait_s > 0.0:
+                        await asyncio.sleep(wait_s)
+                last_call_mono = time.monotonic()
                 token = await _predict_reflex_rest(
                     cfg, holder["http"], webp_bytes, state.current_goal
                 )
